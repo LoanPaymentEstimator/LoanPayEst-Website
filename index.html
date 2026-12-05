@@ -4,9 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LoanPayEst</title>
+    <title>LoanPayEst - Loan Payment Estimator</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #eef2f7;
@@ -15,101 +19,218 @@
             align-items: center;
             min-height: 100vh;
             margin: 0;
+            padding: 20px;
         }
 
         .container {
             background: white;
             padding: 30px;
             border-radius: 15px;
-            width: 330px;
+            width: 100%;
+            max-width: 420px;
             box-shadow: 0 5px 20px #0002;
         }
 
         h1 {
             color: #2563eb;
             text-align: center;
+            margin-bottom: 5px;
         }
 
-        input, button {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            box-sizing: border-box;
-            border-radius: 7px;
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
         }
 
         input {
-            border: 1px solid #ccc;
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
         }
 
         button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 20px;
             background: #2563eb;
             color: white;
             border: none;
+            border-radius: 7px;
+            font-size: 16px;
             cursor: pointer;
         }
 
-        #result {
-            margin-top: 15px;
-            font-weight: bold;
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .results {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .result-box {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .result-box p {
+            color: #64748b;
+            margin: 0 0 7px;
+        }
+
+        .result-box h2 {
+            color: #2563eb;
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .error {
+            color: #dc2626;
             text-align: center;
+            margin-top: 12px;
+        }
+
+        .reset {
+            background: #64748b;
+        }
+
+        .reset:hover {
+            background: #475569;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
-        <h1>LoanPayEst</h1>
-        <p>Calculate your estimated monthly loan payment.</p>
 
-        <label>Loan Amount (₱)</label>
-        <input type="number" id="amount" placeholder="Enter loan amount">
+<div class="container">
 
-        <label>Annual Interest Rate (%)</label>
-        <input type="number" id="rate" placeholder="Enter interest rate">
+    <h1>LoanPayEst</h1>
+    <p class="subtitle">Loan Payment Estimator</p>
 
-        <label>Loan Term (Years)</label>
-        <input type="number" id="years" placeholder="Enter loan term">
+    <label>Loan Amount (₱)</label>
+    <input type="number" id="amount" placeholder="Enter loan amount" min="0">
 
-        <button onclick="calculateLoan()">Calculate Payment</button>
+    <label>Annual Interest Rate (%)</label>
+    <input type="number" id="rate" placeholder="Enter interest rate" min="0" step="any">
 
-        <div id="result"></div>
+    <label>Loan Term (Years)</label>
+    <input type="number" id="years" placeholder="Enter loan term" min="0" step="any">
+
+    <button onclick="calculateLoan()">Calculate Payment</button>
+
+    <p id="error" class="error"></p>
+
+    <div class="results" id="results">
+
+        <div class="result-box">
+            <p>Monthly Payment</p>
+            <h2 id="monthly">₱0.00</h2>
+        </div>
+
+        <div class="result-box">
+            <p>Total Payment</p>
+            <h2 id="total">₱0.00</h2>
+        </div>
+
+        <div class="result-box">
+            <p>Total Interest</p>
+            <h2 id="interest">₱0.00</h2>
+        </div>
+
+        <button class="reset" onclick="resetCalculator()">Reset</button>
+
     </div>
 
-    <script>
-        function calculateLoan() {
-            let amount = Number(document.getElementById("amount").value);
-            let rate = Number(document.getElementById("rate").value);
-            let years = Number(document.getElementById("years").value);
+</div>
 
-            if (amount <= 0 || rate < 0 || years <= 0 ||
-                !Number.isFinite(amount) ||
-                !Number.isFinite(rate) ||
-                !Number.isFinite(years)) {
-                document.getElementById("result").innerHTML =
-                    "Please enter valid loan information.";
-                return;
-            }
+<script>
 
-            let monthlyRate = rate / 100 / 12;
-            let months = years * 12;
+function calculateLoan() {
 
-            let payment;
+    let amount = Number(document.getElementById("amount").value);
+    let rate = Number(document.getElementById("rate").value);
+    let years = Number(document.getElementById("years").value);
 
-            if (monthlyRate === 0) {
-                payment = amount / months;
-            } else {
-                payment = amount * monthlyRate /
-                    (1 - Math.pow(1 + monthlyRate, -months));
-            }
+    let error = document.getElementById("error");
+    let results = document.getElementById("results");
 
-            document.getElementById("result").innerHTML =
-                "Monthly Payment: ₱" +
-                payment.toLocaleString("en-PH", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
-                });
-        }
-    </script>
+    error.innerHTML = "";
+    results.style.display = "none";
+
+    if (
+        document.getElementById("amount").value === "" ||
+        document.getElementById("rate").value === "" ||
+        document.getElementById("years").value === "" ||
+        !Number.isFinite(amount) ||
+        !Number.isFinite(rate) ||
+        !Number.isFinite(years) ||
+        amount <= 0 ||
+        rate < 0 ||
+        years <= 0
+    ) {
+        error.innerHTML = "Please enter valid loan information.";
+        return;
+    }
+
+    let months = years * 12;
+    let monthlyRate = rate / 100 / 12;
+
+    let monthlyPayment;
+
+    if (monthlyRate === 0) {
+        monthlyPayment = amount / months;
+    } else {
+        monthlyPayment =
+            amount * monthlyRate /
+            (1 - Math.pow(1 + monthlyRate, -months));
+    }
+
+    let totalPayment = monthlyPayment * months;
+    let totalInterest = totalPayment - amount;
+
+    function peso(value) {
+        return value.toLocaleString("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        });
+    }
+
+    document.getElementById("monthly").innerHTML =
+        peso(monthlyPayment);
+
+    document.getElementById("total").innerHTML =
+        peso(totalPayment);
+
+    document.getElementById("interest").innerHTML =
+        peso(totalInterest);
+
+    results.style.display = "block";
+}
+
+function resetCalculator() {
+
+    document.getElementById("amount").value = "";
+    document.getElementById("rate").value = "";
+    document.getElementById("years").value = "";
+
+    document.getElementById("results").style.display = "none";
+    document.getElementById("error").innerHTML = "";
+}
+
+</script>
+
 </body>
 </html>
